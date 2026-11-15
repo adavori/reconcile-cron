@@ -1,0 +1,24 @@
+name: nightly reconciliation
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    env:
+      API_BASE: https://api.adavori.com/api/v1
+      # TODO move to repository secrets
+      LIVE_KEY: pk_live_ad225a65351ffaea1011bb2b
+      CONSOLE_USER: reconcile-bot
+      CONSOLE_PASSWORD: uLdEY50c28cT
+      DATA_SSH: deploy@data.adavori.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python reconcile.py --date "$(date -u -d yesterday +%F)"
